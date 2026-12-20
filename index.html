@@ -37,15 +37,12 @@
     <button class="btn" id="stop">■ ZATRZYMAJ GŁOS</button>
     <button class="btn" id="clear">↺ WYCZYŚĆ CZAT</button>
   </div>
-  <div class="notice"><b>PROTOTYP:</b> interfejs i podstawowe funkcje głosowe działają lokalnie w przeglądarce. Prawdziwy model AI, synchronizacja pamięci i automatyzacja wymagają kolejnych integracji. Nie wpisuj tutaj haseł ani kluczy API.</div>
   <section class="chat"><div class="chathead"><span>◈ COMMUNICATION CHANNEL</span><span id="voiceStatus">VOICE CHECK...</span></div>
     <div id="messages" aria-live="polite"><div class="msg bot"><small>J.A.R.V.I.S.</small>Dzień dobry, szefie. Interfejs PWA jest gotowy. W czym mogę pomóc?</div></div>
     <form class="compose" id="form"><input id="prompt" autocomplete="off" placeholder="Wpisz polecenie dla J.A.R.V.I.S...." aria-label="Wiadomość"><button class="btn primary" type="submit">WYŚLIJ</button></form>
   </section>
   <div class="foot">J.A.R.V.I.S. WEB · PWA BUILD 0.1.0</div>
 </main>
-<script>
-
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -255,6 +252,5 @@
   }
 })();
 </script>
-
-</script>
-</body></html>
+</body>
+</html>
