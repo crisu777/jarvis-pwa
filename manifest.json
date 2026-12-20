@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "J.A.R.V.I.S. — Command Center",
+  "short_name": "J.A.R.V.I.S.",
+  "description": "Osobisty asystent AI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050b14",
+  "theme_color": "#050b14",
+  "icons": [
+    {
+      "src": "icons/jarvis.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
