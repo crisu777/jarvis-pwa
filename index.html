@@ -45,37 +45,216 @@
   <div class="foot">J.A.R.V.I.S. WEB · PWA BUILD 0.1.0</div>
 </main>
 <script>
-(()=> {
- const $=id=>document.getElementById(id), messages=$('messages'), orb=$('orb');
- let recognition=null, listening=false;
- const state=(s,h,active=false)=>{$('state').textContent=s;$('hint').textContent=h;orb.classList.toggle('active',active)};
- const add=(who,text)=>{const d=document.createElement('div');d.className='msg '+who;const sm=document.createElement('small');sm.textContent=who==='user'?'TY':'J.A.R.V.I.S.';d.append(sm,document.createTextNode(text));messages.append(d);messages.scrollTop=messages.scrollHeight};
- const speak=t=>{if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.rate=.96;u.pitch=.88;speechSynthesis.speak(u)};
- function respond(text){const q=text.toLowerCase();let a;
- if(/cześć|witaj|dzień dobry|hej/.test(q))a='Witaj, szefie. Jestem gotowy do pracy. Co dziś planujemy?';
- else if(/kim jesteś|przedstaw się/.test(q))a='Jestem J.A.R.V.I.S., prototyp Twojego osobistego asystenta. Mój silnik AI jest jeszcze do podłączenia.';
- else if(/godzina|która jest/.test(q))a='Aktualna godzina: '+new Date().toLocaleTimeString('pl-PL')+'.';
- else if(/projekt|budow/.test(q))a='Projekt rozwijamy etapami: interfejs, silnik AI, głos, pamięć, autonomia i integracja urządzeń.';
- else if(/pomoc|możliwości|co potrafisz/.test(q))a='Mogę przyjmować tekst, korzystać z obsługiwanego mikrofonu i odczytywać odpowiedzi. Prawdziwy model AI i narzędzia dodamy w kolejnych etapach.';
- else if(/dziękuję|dzięki/.test(q))a='Do usług, szefie.';
- else a='Polecenie odebrane, szefie. To wersja demonstracyjna — nie mam jeszcze podłączonego modelu AI, więc nie mogę wykonać tego zadania. To będzie kolejny etap projektu.';
- state('PROCESSING','Analizuję wiadomość...');
- setTimeout(()=>{add('bot',a);state('SYSTEM READY','Oczekuję na kolejne polecenie.');},350);return a;
- }
- $('form').addEventListener('submit',e=>{e.preventDefault();const t=$('prompt').value.trim();if(!t)return;add('user',t);$('prompt').value='';respond(t)});
- $('mic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){state('VOICE UNAVAILABLE','Ta przeglądarka nie obsługuje rozpoznawania mowy. Spróbuj Chrome lub Edge.');return}if(listening){recognition.stop();return}
- recognition=new SR();recognition.lang='pl-PL';recognition.interimResults=true;recognition.continuous=false;
- recognition.onstart=()=>{listening=true;$('mic').textContent='◉ NASŁUCHIWANIE...';$('voiceStatus').textContent='LISTENING';state('LISTENING','Mów teraz, szefie.',true)};
- recognition.onresult=e=>{let final='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript}if(interim)state('LISTENING','Słyszę: '+interim,true);if(final.trim()){add('user',final.trim());speak(respond(final.trim()))}};
- recognition.onerror=e=>state('VOICE ERROR','Problem z mikrofonem: '+e.error);
- recognition.onend=()=>{listening=false;$('mic').textContent='🎙 AKTYWUJ MIKROFON';$('voiceStatus').textContent='VOICE READY';if($('state').textContent==='LISTENING')state('SYSTEM READY','Oczekuję na polecenie.')};
- try{recognition.start()}catch(e){state('VOICE ERROR','Nie udało się uruchomić mikrofonu.') }
- });
- $('stop').addEventListener('click',()=>{if(recognition&&listening)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();state('SYSTEM READY','Głos zatrzymany.')});
- $('clear').addEventListener('click',()=>{messages.replaceChildren();add('bot','Kanał komunikacji wyczyszczony. Jestem gotowy, szefie.')});
- function clock(){$('clock').textContent=new Date().toLocaleTimeString('pl-PL')};clock();setInterval(clock,1000);
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('voiceStatus').textContent=SR?'VOICE AVAILABLE':'VOICE LIMITED';
- if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const messages = $('messages');
+  const orb = $('orb');
+
+  let recognition = null;
+  let listening = false;
+  let conversation = [];
+
+  const state = (s, h, active = false) => {
+    $('state').textContent = s;
+    $('hint').textContent = h;
+    orb.classList.toggle('active', active);
+  };
+
+  const add = (who, text) => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + who;
+
+    const sm = document.createElement('small');
+    sm.textContent = who === 'user' ? 'TY' : 'J.A.R.V.I.S.';
+
+    d.append(sm, document.createTextNode(text));
+    messages.append(d);
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const speak = t => {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'pl-PL';
+    u.rate = .96;
+    u.pitch = .88;
+    speechSynthesis.speak(u);
+  };
+
+  async function sendMessage(text) {
+    conversation.push({ role: 'user', content: text });
+    add('user', text);
+
+    state('PROCESSING', 'Łączę się z OpenAI...', true);
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: conversation.slice(-12)
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Błąd połączenia z AI.');
+      }
+
+      const reply = data.reply;
+
+      if (!reply) {
+        throw new Error('Otrzymano pustą odpowiedź.');
+      }
+
+      conversation.push({
+        role: 'assistant',
+        content: reply
+      });
+
+      add('bot', reply);
+      state('SYSTEM READY', 'Oczekuję na kolejne polecenie.');
+      return reply;
+
+    } catch (error) {
+      console.error(error);
+
+      const message = 'Nie udało mi się połączyć z silnikiem AI. Sprawdź wdrożenie i konfigurację Vercel.';
+
+      add('bot', message);
+      state('CONNECTION ERROR', 'Wystąpił problem z połączeniem.');
+      return null;
+    }
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const t = $('prompt').value.trim();
+    if (!t) return;
+
+    $('prompt').value = '';
+
+    const reply = await sendMessage(t);
+    if (reply) speak(reply);
+  });
+
+  $('mic').addEventListener('click', () => {
+    const SR = window.SpeechRecognition ||
+               window.webkitSpeechRecognition;
+
+    if (!SR) {
+      state('VOICE UNAVAILABLE',
+        'Ta przeglądarka nie obsługuje rozpoznawania mowy.');
+      return;
+    }
+
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+
+    recognition = new SR();
+    recognition.lang = 'pl-PL';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      listening = true;
+      $('mic').textContent = '◉ NASŁUCHIWANIE...';
+      $('voiceStatus').textContent = 'LISTENING';
+      state('LISTENING', 'Mów teraz, szefie.', true);
+    };
+
+    recognition.onresult = async e => {
+      let final = '';
+      let interim = '';
+
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) {
+          final += e.results[i][0].transcript;
+        } else {
+          interim += e.results[i][0].transcript;
+        }
+      }
+
+      if (interim) {
+        state('LISTENING', 'Słyszę: ' + interim, true);
+      }
+
+      if (final.trim()) {
+        const reply = await sendMessage(final.trim());
+        if (reply) speak(reply);
+      }
+    };
+
+    recognition.onerror = e => {
+      state('VOICE ERROR', 'Problem z mikrofonem: ' + e.error);
+    };
+
+    recognition.onend = () => {
+      listening = false;
+      $('mic').textContent = '🎙 AKTYWUJ MIKROFON';
+      $('voiceStatus').textContent = 'VOICE READY';
+
+      if ($('state').textContent === 'LISTENING') {
+        state('SYSTEM READY', 'Oczekuję na polecenie.');
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      state('VOICE ERROR', 'Nie udało się uruchomić mikrofonu.');
+    }
+  });
+
+  $('stop').addEventListener('click', () => {
+    if (recognition && listening) recognition.stop();
+
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+    }
+
+    state('SYSTEM READY', 'Głos zatrzymany.');
+  });
+
+  $('clear').addEventListener('click', () => {
+    conversation = [];
+    messages.replaceChildren();
+
+    add('bot', 'Kanał komunikacji wyczyszczony. Jestem gotowy, szefie.');
+    state('SYSTEM READY', 'Oczekuję na polecenie.');
+  });
+
+  function clock() {
+    $('clock').textContent =
+      new Date().toLocaleTimeString('pl-PL');
+  }
+
+  clock();
+  setInterval(clock, 1000);
+
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  $('voiceStatus').textContent =
+    SR ? 'VOICE AVAILABLE' : 'VOICE LIMITED';
+
+  if ('serviceWorker' in navigator &&
+      location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(() => {});
+  }
 })();
+</script>
+
 </script>
 </body></html>
