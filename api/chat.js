@@ -60,7 +60,8 @@ Zwracasz się do użytkownika z szacunkiem.`
             },
             ...safeMessages
           ],
-          max_tokens: 700
+          max_tokens: 1000,
+          stream: false
         })
       }
     );
@@ -68,20 +69,39 @@ Zwracasz się do użytkownika z szacunkiem.`
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("OpenRouter API error:", data);
+      console.error("OpenRouter error:", data);
+
       return res.status(502).json({
-        error: "Nie udało się uzyskać odpowiedzi AI."
+        error: data.error?.message ||
+          "OpenRouter nie udostępnił odpowiedzi."
       });
     }
 
-    const reply = data.choices?.[0]?.message?.content;
+    const message = data.choices?.[0]?.message;
+    let reply = message?.content;
+
+    if (Array.isArray(reply)) {
+      reply = reply
+        .filter(part => part.type === "text")
+        .map(part => part.text || "")
+        .join("\n");
+    }
+
+    if (typeof reply !== "string" || !reply.trim()) {
+      console.error("Empty AI response:", JSON.stringify(data));
+
+      return res.status(502).json({
+        error: "Model nie zwrócił tekstu. Spróbuj ponownie."
+      });
+    }
 
     return res.status(200).json({
-      reply: reply || "Nie otrzymałem odpowiedzi."
+      reply: reply.trim()
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("JARVIS server error:", error);
+
     return res.status(500).json({
       error: "Wystąpił błąd serwera J.A.R.V.I.S."
     });
