@@ -84,40 +84,17 @@
     .ok{color:var(--green)}.warn{color:var(--amber)}
     .notice{font-size:10px;line-height:1.5;color:#b8a16b;border:1px solid #66532b;background:#241e11;padding:11px}
     footer{padding:8px 22px;text-align:center;color:#456e89;font-size:9px;letter-spacing:2px;border-top:1px solid #123b59;background:#030b16}
-    /* JARVIS NAVIGATION HUD */
-#navigationPanel {
-  display: none;
-  flex-direction: column;
-  min-height: 500px;
-}
 
-#navigationPanel.active {
-  display: flex;
-}
-
-.map-toolbar {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid #145078;
-}
-
-.map-toolbar input {
-  flex: 1;
-}
-
-#jarvisMap {
-  width: 100%;
-  height: 480px;
-  background: #061426;
-}
-
-.map-info {
-  padding: 12px;
-  color: #62d5ff;
-  font-size: 11px;
-  letter-spacing: 1px;
-}
+    /* J.A.R.V.I.S. NAVIGATION HUD */
+    #navigationPanel{display:none;flex-direction:column;min-height:560px}
+    #navigationPanel.active{display:flex}
+    .map-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-bottom:1px solid #145078}
+    .map-toolbar input{flex:1 1 220px}
+    #jarvisMap{width:100%;height:480px;background:#061426;z-index:1}
+    .map-info{padding:12px;color:#62d5ff;font-size:11px;letter-spacing:1px;line-height:1.6;border-top:1px solid #145078}
+    .leaflet-container{background:#061426;font:12px "Segoe UI",system-ui,sans-serif}
+    .leaflet-control-attribution{font-size:9px}
+    @media(max-width:700px){#navigationPanel{min-height:520px}.map-toolbar{padding:9px}#jarvisMap{height:400px}.map-toolbar .btn{flex:1}}
     @media(min-width:1500px){.layout{padding-top:24px;padding-bottom:22px;gap:20px}.hero{min-height:470px}.chat{height:370px}.orb-wrap{transform:scale(1.12);margin:22px 0}}
     @media(max-width:1050px){.layout{grid-template-columns:200px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}.right .panel{min-width:0}}
     @media(max-width:700px){header{height:58px;padding:0 12px;grid-template-columns:1fr auto}.header-center{display:none}.header-right{gap:9px}.layout{display:flex;flex-direction:column;padding:10px}.left{display:none}.right{display:grid;grid-template-columns:1fr 1fr}.hero{min-height:350px}.orb-wrap{transform:scale(.82);margin:-4px 0}.chat{height:340px}.notice{grid-column:1/-1}}
@@ -136,7 +113,7 @@
       <section class="panel">
         <div class="panel-title"><span>◈ NAWIGACJA</span><span>01</span></div>
         <nav class="nav">
-          <button class="active" type="button">◉ CENTRUM DOWODZENIA<small>MAIN DASHBOARD</small></button>
+          <button class="active" type="button" id="dashboardBtn">◉ CENTRUM DOWODZENIA<small>MAIN DASHBOARD</small></button>
           <button type="button" id="historyBtn">▤ HISTORIA ROZMÓW<small>SESSION LOG</small></button>
           <button type="button" id="memoryBtn">◇ PAMIĘĆ<small>NOT CONNECTED</small></button>
           <button type="button" id="systemsBtn">⌘ SYSTEM<small>BROWSER CLIENT</small></button>
@@ -180,6 +157,17 @@
         <div id="messages" aria-live="polite"><div class="msg bot"><small>J.A.R.V.I.S.</small>Dzień dobry, szefie. Centrum dowodzenia jest gotowe. W czym mogę pomóc?</div></div>
         <form class="compose" id="form"><input id="prompt" autocomplete="off" placeholder="Wpisz polecenie dla J.A.R.V.I.S...." aria-label="Wiadomość"><button class="btn primary" type="submit">WYŚLIJ ↗</button></form>
       </section>
+      <section class="panel" id="navigationPanel">
+        <div class="panel-title"><span>◈ STARK NAVIGATION SYSTEM</span><span>GPS · MAP · WEATHER</span></div>
+        <div class="map-toolbar">
+          <input id="destinationInput" type="text" placeholder="Wpisz adres lub miejsce..." aria-label="Adres docelowy">
+          <button class="btn primary" type="button" id="searchPlaceBtn">SZUKAJ</button>
+          <button class="btn" type="button" id="locateBtn">◎ GPS</button>
+          <button class="btn" type="button" id="weatherBtn">☼ POGODA</button>
+        </div>
+        <div id="jarvisMap" aria-label="Mapa nawigacyjna JARVIS"></div>
+        <div class="map-info" id="mapInfo">SYSTEM NAWIGACJI GOTOWY · OCZEKIWANIE NA GPS</div>
+      </section>
     </section>
 
     <aside class="right">
@@ -195,7 +183,7 @@
           <div class="status-row"><span>INTERFACE HUD</span><span class="ok">ACTIVE</span></div>
           <div class="status-row"><span>VOICE INPUT</span><span id="voiceModule" class="warn">CHECKING</span></div>
           <div class="status-row"><span>VOICE OUTPUT</span><span id="speechModule" class="warn">CHECKING</span></div>
-          <div class="status-row"><span>AI ENGINE</span><span class="warn">NOT CONNECTED</span></div>
+          <div class="status-row"><span>AI ENGINE</span><span class="ok">CONNECTED · OPENROUTER</span></div>
           <div class="status-row"><span>CLOUD MEMORY</span><span class="warn">NOT CONNECTED</span></div>
           <div class="status-row"><span>DESKTOP CONTROL</span><span class="warn">NOT CONNECTED</span></div>
         </div>
@@ -214,6 +202,7 @@
   </main>
   <footer>J.A.R.V.I.S. WEB · STARK COMMAND CENTER · BUILD 0.2.1</footer>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (()=> {
  const $=id=>document.getElementById(id), messages=$('messages'), orb=$('orb'), hero=document.querySelector('.hero');
@@ -286,6 +275,90 @@ async function respond(text){
  $('voiceStatus').textContent=SR?'VOICE AVAILABLE':'VOICE LIMITED';
  $('voiceModule').textContent=SR?'AVAILABLE':'LIMITED';
  $('speechModule').textContent=('speechSynthesis'in window)?'AVAILABLE':'UNAVAILABLE';
+
+ // STARK NAVIGATION: Leaflet + OpenStreetMap
+ let jarvisMap=null, userMarker=null, destinationMarker=null, routeLayer=null, currentPosition=null;
+ const mapInfo=$('mapInfo');
+ const setMapInfo=(message)=>{if(mapInfo)mapInfo.textContent=message};
+ function initJarvisMap(){
+  if(jarvisMap){setTimeout(()=>jarvisMap.invalidateSize(),120);return;}
+  if(typeof L==='undefined'){setMapInfo('BŁĄD: NIE UDAŁO SIĘ ZAŁADOWAĆ MODUŁU MAPY.');return;}
+  jarvisMap=L.map('jarvisMap',{zoomControl:true}).setView([52.2297,21.0122],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(jarvisMap);
+  setTimeout(()=>jarvisMap.invalidateSize(),150);
+ }
+ function showMap(){
+  document.querySelector('.hero').style.display='none';
+  document.querySelector('.chat').style.display='none';
+  $('navigationPanel').classList.add('active');
+  document.querySelectorAll('.left .nav button').forEach(b=>b.classList.remove('active'));
+  $('mapBtn').classList.add('active');
+  initJarvisMap();
+ }
+ function showDashboard(){
+  document.querySelector('.hero').style.display='';
+  document.querySelector('.chat').style.display='';
+  $('navigationPanel').classList.remove('active');
+  document.querySelectorAll('.left .nav button').forEach(b=>b.classList.remove('active'));
+  $('dashboardBtn').classList.add('active');
+ }
+ $('mapBtn').addEventListener('click',showMap);
+ $('dashboardBtn').addEventListener('click',showDashboard);
+ function locateUser(){
+  if(!navigator.geolocation){setMapInfo('GPS NIEDOSTĘPNY W TEJ PRZEGLĄDARCE.');return;}
+  setMapInfo('POBIERANIE POZYCJI GPS… ZEZWÓL PRZEGLĄDARCE NA DOSTĘP DO LOKALIZACJI.');
+  navigator.geolocation.getCurrentPosition(pos=>{
+   currentPosition={lat:pos.coords.latitude,lon:pos.coords.longitude};
+   initJarvisMap();
+   const point=[currentPosition.lat,currentPosition.lon];
+   if(userMarker)userMarker.setLatLng(point);else userMarker=L.marker(point).addTo(jarvisMap).bindPopup('Twoja lokalizacja');
+   jarvisMap.setView(point,15);
+   setMapInfo('GPS AKTYWNY · DOKŁADNOŚĆ OK. '+Math.round(pos.coords.accuracy)+' M');
+  },err=>{const reasons={1:'BRAK ZGODY NA LOKALIZACJĘ',2:'NIE UDAŁO SIĘ USTALIĆ POZYCJI',3:'PRZEKROCZONO CZAS OCZEKIWANIA'};setMapInfo('GPS: '+(reasons[err.code]||'WYSTĄPIŁ BŁĄD')+'. SPRAWDŹ UPRAWNIENIA LOKALIZACJI W PRZEGLĄDARCE.');},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+ }
+ $('locateBtn').addEventListener('click',locateUser);
+ async function searchDestination(){
+  const query=$('destinationInput').value.trim();
+  if(!query){setMapInfo('WPISZ ADRES LUB NAZWĘ MIEJSCA.');return;}
+  initJarvisMap();setMapInfo('WYSZUKIWANIE MIEJSCA…');
+  try{
+   const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(query),{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('Błąd wyszukiwarki miejsc');
+   const results=await response.json();
+   if(!results.length){setMapInfo('NIE ZNALEZIONO TAKIEGO MIEJSCA. SPRÓBUJ WPISAĆ DOKŁADNIEJSZY ADRES.');return;}
+   const place=results[0], lat=Number(place.lat),lon=Number(place.lon),point=[lat,lon];
+   if(destinationMarker)destinationMarker.setLatLng(point);else destinationMarker=L.marker(point).addTo(jarvisMap);
+   destinationMarker.bindPopup(place.display_name).openPopup();jarvisMap.setView(point,14);
+   setMapInfo('CEL: '+place.display_name);
+   if(currentPosition)await buildRoute(currentPosition,{lat,lon});
+  }catch(error){console.error(error);setMapInfo('NIE UDAŁO SIĘ WYSZUKAĆ MIEJSCA. SPRAWDŹ POŁĄCZENIE.');}
+ }
+ $('searchPlaceBtn').addEventListener('click',searchDestination);
+ $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDestination()});
+ async function buildRoute(start,end){
+  try{
+   const url=`https://router.project-osrm.org/route/v1/driving/${start.lon},${start.lat};${end.lon},${end.lat}?overview=full&geometries=geojson`;
+   const response=await fetch(url);if(!response.ok)throw new Error('Routing error');
+   const data=await response.json();if(!data.routes||!data.routes.length)throw new Error('No route');
+   const route=data.routes[0];if(routeLayer)jarvisMap.removeLayer(routeLayer);
+   routeLayer=L.geoJSON(route.geometry,{style:{color:'#22c8ff',weight:5,opacity:.9}}).addTo(jarvisMap);
+   jarvisMap.fitBounds(routeLayer.getBounds(),{padding:[30,30]});
+   setMapInfo('TRASA GOTOWA · '+(route.distance/1000).toFixed(1)+' KM · OK. '+Math.round(route.duration/60)+' MIN · SZACUNEK BEZ DANYCH O KORKACH');
+  }catch(error){console.error(error);setMapInfo('NIE UDAŁO SIĘ WYZNACZYĆ TRASY.');}
+ }
+ async function loadWeather(){
+  if(!currentPosition){setMapInfo('NAJPIERW KLIKNIJ GPS, ABY POBRAĆ LOKALNĄ POGODĘ.');return;}
+  setMapInfo('POBIERANIE AKTUALNEJ POGODY…');
+  try{
+   const {lat,lon}=currentPosition;
+   const response=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m&timezone=auto`);
+   if(!response.ok)throw new Error('Weather error');
+   const data=await response.json(),w=data.current;
+   setMapInfo(`POGODA TERAZ · ${w.temperature_2m}°C · ODCZUWALNA ${w.apparent_temperature}°C · WILGOTNOŚĆ ${w.relative_humidity_2m}% · WIATR ${w.wind_speed_10m} KM/H · OPAD ${w.precipitation} MM`);
+  }catch(error){console.error(error);setMapInfo('NIE UDAŁO SIĘ POBRAĆ POGODY. SPRAWDŹ POŁĄCZENIE.');}
+ }
+ $('weatherBtn').addEventListener('click',loadWeather);
+
  if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 })();
 </script>
