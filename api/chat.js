@@ -46,19 +46,25 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           model: "nvidia/nemotron-3.5-lightning:free",
+
+          reasoning: {
+            enabled: false
+          },
+
           messages: [
             {
               role: "system",
               content: `Jesteś J.A.R.V.I.S., osobistym asystentem AI.
 Odpowiadasz zawsze po polsku.
-Jesteś inteligentny, profesjonalny, spokojny i uprzejmy.
-Odpowiadasz szybko, konkretnie i naturalnie.
+Jesteś profesjonalny, spokojny, inteligentny i uprzejmy.
 Masz subtelne poczucie humoru.
+Odpowiadasz konkretnie, naturalnie i bez zbędnego rozpisywania się.
 Nie udajesz dostępu do funkcji, których nie posiadasz.`
             },
             ...safeMessages
           ],
-          max_tokens: 350,
+
+          max_tokens: 500,
           temperature: 0.5,
           stream: false
         })
@@ -87,10 +93,13 @@ Nie udajesz dostępu do funkcji, których nie posiadasz.`
     }
 
     if (typeof reply !== "string" || !reply.trim()) {
-      console.error("Empty AI response:", JSON.stringify(data));
+      console.error("Empty AI response:", {
+        finish_reason: data.choices?.[0]?.finish_reason,
+        model: data.model
+      });
 
       return res.status(502).json({
-        error: "Model nie zwrócił odpowiedzi. Spróbuj ponownie."
+        error: "Model nie wygenerował odpowiedzi. Spróbuj ponownie."
       });
     }
 
