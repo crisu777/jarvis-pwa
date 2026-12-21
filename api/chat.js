@@ -6,11 +6,11 @@ export default async function handler(req, res) {
     });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Brak klucza OpenAI w konfiguracji serwera."
+      error: "Brak klucza OpenRouter w konfiguracji serwera."
     });
   }
 
@@ -35,19 +35,22 @@ export default async function handler(req, res) {
       }));
 
     const response = await fetch(
-      "https://api.openai.com/v1/chat/completions",
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
+          "Authorization": `Bearer ${apiKey}`,
+          "HTTP-Referer": "https://jarvis-pwa-phi.vercel.app",
+          "X-Title": "J.A.R.V.I.S."
         },
         body: JSON.stringify({
-          model: "gpt-4.1-mini",
+          model: "openrouter/free",
           messages: [
             {
               role: "system",
               content: `Jesteś J.A.R.V.I.S., osobistym asystentem AI inspirowanym Iron Manem.
+
 Odpowiadasz zawsze po polsku.
 Jesteś profesjonalny, spokojny, inteligentny i uprzejmy.
 Masz subtelne poczucie humoru.
@@ -57,7 +60,7 @@ Zwracasz się do użytkownika z szacunkiem.`
             },
             ...safeMessages
           ],
-          max_completion_tokens: 700
+          max_tokens: 700
         })
       }
     );
@@ -65,7 +68,7 @@ Zwracasz się do użytkownika z szacunkiem.`
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("OpenAI API error:", data);
+      console.error("OpenRouter API error:", data);
       return res.status(502).json({
         error: "Nie udało się uzyskać odpowiedzi AI."
       });
@@ -79,7 +82,6 @@ Zwracasz się do użytkownika z szacunkiem.`
 
   } catch (error) {
     console.error(error);
-
     return res.status(500).json({
       error: "Wystąpił błąd serwera J.A.R.V.I.S."
     });
