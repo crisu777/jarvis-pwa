@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/jarvis.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>J.A.R.V.I.S. — MARK XLII</title>
+<title>J.A.R.V.I.S. — STARK SYSTEMS</title>
 
 <style>
 :root{
@@ -112,7 +112,7 @@ header{
 .bar span{display:block;height:100%;background:linear-gradient(90deg,#0879b8,#65e1ff);
  box-shadow:0 0 8px #32b9ee}
 
-/* CENTRALNY INTERFEJS J.A.R.V.I.S. */
+/* CENTRALNY INTERFEJS J.A.R.V.I.S. — BEZ ZDJĘCIA */
 .jarvis-core{
  width:min(100%,330px);aspect-ratio:1;position:relative;
  display:flex;align-items:center;justify-content:center;
@@ -123,15 +123,7 @@ header{
  background:radial-gradient(circle,#27baff24 0%,#087bb522 42%,transparent 72%);
  filter:blur(8px);animation:corePulse 3s ease-in-out infinite;
 }
-.core-image{
- position:absolute;width:72%;height:72%;object-fit:contain;
- border-radius:50%;opacity:.94;
- filter:drop-shadow(0 0 12px #25bfff99);
- animation:coreRotate 32s linear infinite;
-}
-.core-ring{
- position:absolute;border-radius:50%;pointer-events:none;
-}
+.core-ring{position:absolute;border-radius:50%;pointer-events:none}
 .core-ring.one{
  inset:4%;border:1px solid #4acaff88;
  box-shadow:0 0 18px #19baff44,inset 0 0 15px #19baff22;
@@ -159,8 +151,7 @@ header{
 .core-label{
  position:absolute;z-index:3;display:flex;flex-direction:column;
  align-items:center;justify-content:center;text-align:center;
- text-shadow:0 0 12px #20bfff;
- pointer-events:none;
+ text-shadow:0 0 12px #20bfff;pointer-events:none;
 }
 .core-label strong{font-size:clamp(17px,2vw,25px);letter-spacing:4px;color:#d8f7ff}
 .core-label small{font-size:7px;letter-spacing:2px;color:#70cfff;margin-top:5px}
@@ -175,21 +166,6 @@ header{
 .core-crosshair:after{height:1px;width:140%;top:50%;left:-20%}
 @keyframes coreRotate{to{transform:rotate(360deg)}}
 @keyframes corePulse{50%{opacity:.55;transform:scale(1.08)}}
-
-/* ZBROJA W PRAWYM DOLNYM ROGU */
-.armor-figure{
- position:absolute;right:13px;bottom:0;
- height:39%;width:145px;z-index:4;
- display:flex;align-items:flex-end;justify-content:center;
- pointer-events:none;overflow:hidden;
-}
-.armor-figure img{
- height:100%;width:100%;object-fit:contain;object-position:center bottom;
- mix-blend-mode:multiply;
- filter:drop-shadow(0 0 12px #22baff88);
- animation:armorFloat 4s ease-in-out infinite;
-}
-@keyframes armorFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 .armor-bottom{
  display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;
@@ -228,6 +204,7 @@ header{
 input{min-width:0;flex:1;background:#041525;border:1px solid #1b5678;
  color:white;padding:9px;border-radius:2px;font-size:11px}
 input:focus{outline:1px solid #48c8ff}
+
 .metric{padding:9px 12px;border-bottom:1px solid #103a57}
 .metric-top{display:flex;justify-content:space-between;color:#91b8d0;font-size:8px;letter-spacing:1px}
 .metric-value{font-size:17px;color:#d4f4ff;margin-top:3px}
@@ -236,6 +213,33 @@ input:focus{outline:1px solid #48c8ff}
 .ok{color:var(--green)}.warn{color:var(--amber)}
 .notice{font-size:9px;line-height:1.5;color:#b8a16b;
  border:1px solid #66532b;background:#241e11;padding:9px}
+
+/* SPECYFIKACJA KOMPUTERA */
+.hardware-list{padding:10px 12px;display:grid;gap:11px}
+.hardware-item{
+ display:flex;align-items:center;gap:10px;
+ padding:9px;background:linear-gradient(90deg,#0b2d48aa,transparent);
+ border-left:2px solid #35bfff;min-width:0
+}
+.hardware-icon{
+ width:30px;height:30px;flex-shrink:0;border:1px solid #1c638b;
+ display:flex;align-items:center;justify-content:center;
+ color:#69d7ff;font-size:15px;background:#0b2940
+}
+.hardware-info{min-width:0}
+.hardware-info small{
+ display:block;color:#6fa9c8;font-size:8px;letter-spacing:1.3px
+}
+.hardware-info strong{
+ display:block;color:#e0f6ff;font-size:11px;
+ margin-top:3px;overflow-wrap:anywhere
+}
+.hardware-info span{display:block;color:#7299b2;font-size:8px;margin-top:2px}
+.hardware-note{
+ margin:0 12px 10px;padding:8px;border:1px solid #174b6a;
+ background:#071b2b;color:#719bb5;font-size:8px;line-height:1.5
+}
+
 footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  color:#456e89;font-size:8px;letter-spacing:2px;
  border-top:1px solid #123b59;background:#030b16}
@@ -246,18 +250,15 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 .map-toolbar{display:flex;gap:7px;padding:9px;border-bottom:1px solid #145078}
 .map-toolbar input{flex:1}
 #jarvisMap{flex:1;min-height:0;background:#061426;z-index:1}
-.map-info{padding:9px;color:#62d5ff;font-size:10px;letter-spacing:1px;
- border-top:1px solid #145078}
+.map-info{padding:9px;color:#62d5ff;font-size:10px;letter-spacing:1px;border-top:1px solid #145078}
 .leaflet-container{background:#061426;font:12px "Segoe UI",system-ui,sans-serif}
 .leaflet-control-attribution{font-size:9px}
-#orb{display:none!important}
 
 @media(max-width:1150px){
  .layout{grid-template-columns:180px minmax(0,1fr) 220px;gap:8px;padding:8px}
  .hero-content{grid-template-columns:minmax(115px,1fr) minmax(170px,240px) minmax(115px,1fr);gap:5px}
  .armor-stat{padding:6px}
  .center{grid-template-rows:minmax(0,1fr) 230px}
- .armor-figure{width:115px;height:34%}
 }
 @media(max-height:850px) and (min-width:701px){
  .layout{padding-top:7px;padding-bottom:7px}
@@ -270,7 +271,8 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  .nav button{padding:7px}
  .mini-card{padding:8px 10px}
  .jarvis-core{width:min(100%,270px)}
- .armor-figure{height:35%}
+ .hardware-list{gap:7px;padding:8px 10px}
+ .hardware-item{padding:7px}
 }
 @media(max-width:700px){
  html,body{height:auto;min-height:100%;overflow:auto}
@@ -288,8 +290,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  .hero-content{grid-template-columns:1fr 1fr;grid-template-rows:300px auto}
  .jarvis-core{grid-column:1/-1;grid-row:1;width:270px}
  .armor-column{grid-row:2}
- .armor-figure{height:150px;width:95px;right:8px;bottom:8px}
- .armor-bottom{font-size:7px;padding-right:90px}
+ .armor-bottom{font-size:7px}
  .armor-controls{flex-wrap:wrap}
  .chat{height:280px;min-height:280px}
  .right{display:grid;grid-template-columns:1fr 1fr}
@@ -312,7 +313,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    src="https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/93/TVM-IM-01_18192_zoom.jpg/revision/latest?cb=20141129034313"
    alt="Stark Industries">
  </div>
- <div class="header-center">PERSONAL ARTIFICIAL INTELLIGENCE · MARK XLII</div>
+ <div class="header-center">PERSONAL ARTIFICIAL INTELLIGENCE · STARK SYSTEMS</div>
  <div class="header-right">
   <span class="online">● SYSTEM ONLINE</span>
   <span id="clock">--:--:--</span>
@@ -361,8 +362,8 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 
 <section class="panel hero" id="hero">
  <div class="hero-heading">
-  <span>◈ MARK XLII · ARMOR DIAGNOSTICS</span>
-  <span class="ok">● ARMOR ONLINE</span>
+  <span>◈ ARMOR DIAGNOSTICS</span>
+  <span class="ok">● SYSTEM ONLINE</span>
  </div>
 
  <div class="hero-content">
@@ -390,7 +391,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    </div>
   </div>
 
-  <!-- CENTRALNE KOŁO J.A.R.V.I.S. -->
   <div class="jarvis-core">
    <div class="core-glow"></div>
    <div class="core-ring one"></div>
@@ -399,9 +399,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    <div class="core-ring four"></div>
    <div class="core-ticks"></div>
    <div class="core-crosshair"></div>
-   <img class="core-image"
-    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAle9hb9fDgtmXx5HIIwRzqf6DOzRTKSsmlSRwBHk24o4GWuqF-7mGy0w&s=10"
-    alt="J.A.R.V.I.S. circular interface">
    <div class="core-label">
     <strong>J.A.R.V.I.S.</strong>
     <small>ARTIFICIAL INTELLIGENCE</small>
@@ -431,17 +428,10 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    </div>
   </div>
 
-  <!-- ZBROJA MARK XLII: PRAWY DOLNY RÓG -->
-  <div class="armor-figure">
-   <img id="armorImage"
-    src="https://image.pngaaa.com/179/1809179-middle.png"
-    alt="Iron Man Mark XLII armor">
-  </div>
-
  </div>
 
  <div class="armor-bottom">
-  <span>MODEL: MARK XLII</span>
+  <span>STARK SYSTEMS</span>
   <span>STRENGTH: 100%</span>
   <span>MAX SPEED: 100%</span>
   <span>SUIT TEMP: 32°C</span>
@@ -450,7 +440,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 
  <div class="armor-controls">
   <div style="text-align:center;min-width:150px">
-   <div class="state" id="state">MARK XLII · STANDBY</div>
+   <div class="state" id="state">J.A.R.V.I.S. · STANDBY</div>
    <div class="hint" id="hint">Oczekuję na polecenie, szefie.</div>
    <div class="wave" aria-hidden="true">
     <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -461,7 +451,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
   <button class="btn" id="stop">■ ZATRZYMAJ GŁOS</button>
   <button class="btn" id="clear">↺ WYCZYŚĆ CZAT</button>
  </div>
- <div id="orb"></div>
 </section>
 
 <section class="panel chat" id="chat">
@@ -471,7 +460,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  </div>
  <div id="messages" aria-live="polite">
   <div class="msg bot"><small>J.A.R.V.I.S.</small>
-   Dzień dobry, szefie. Mark XLII jest gotowy. W czym mogę pomóc?
+   Dzień dobry, szefie. System jest gotowy. W czym mogę pomóc?
   </div>
  </div>
  <form class="compose" id="form">
@@ -499,21 +488,51 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 </section>
 
 <aside class="right">
+
  <section class="panel">
-  <div class="panel-title"><span>◈ TELEMETRIA PC</span><span>LIVE</span></div>
-  <div class="metric">
-   <div class="metric-top"><span>LOKALNY CZAS</span><span class="ok">● LIVE</span></div>
-   <div class="metric-value" id="timeMetric">--:--:--</div>
-   <div class="mini-sub" id="dateMetric">--</div>
+  <div class="panel-title"><span>◈ SPECYFIKACJA PC</span><span>HARDWARE</span></div>
+
+  <div class="hardware-list">
+   <div class="hardware-item">
+    <div class="hardware-icon">▤</div>
+    <div class="hardware-info">
+     <small>PROCESSOR · CPU</small>
+     <strong>Intel Core i7-7700</strong>
+     <span>4 CORES · 8 THREADS</span>
+    </div>
+   </div>
+
+   <div class="hardware-item">
+    <div class="hardware-icon">▣</div>
+    <div class="hardware-info">
+     <small>GRAPHICS · GPU</small>
+     <strong>NVIDIA GeForce RTX 3060</strong>
+     <span>DEDICATED GRAPHICS</span>
+    </div>
+   </div>
+
+   <div class="hardware-item">
+    <div class="hardware-icon">▥</div>
+    <div class="hardware-info">
+     <small>MEMORY · RAM</small>
+     <strong>16 GB DDR4</strong>
+     <span>SYSTEM MEMORY</span>
+    </div>
+   </div>
+
+   <div class="hardware-item">
+    <div class="hardware-icon">▦</div>
+    <div class="hardware-info">
+     <small>OPERATING SYSTEM</small>
+     <strong>Windows 10</strong>
+     <span>DESKTOP ENVIRONMENT</span>
+    </div>
+   </div>
   </div>
-  <div class="metric">
-   <div class="metric-top"><span>URZĄDZENIE</span><span class="ok">● CONNECTED</span></div>
-   <div class="metric-value" id="deviceMetric">WEB CLIENT</div>
-   <div class="mini-sub">Klient przeglądarkowy</div>
-  </div>
-  <div class="metric">
-   <div class="metric-top"><span>ŁĄCZNOŚĆ</span><span class="ok" id="networkStatus">● ONLINE</span></div>
-   <div class="bar"><span id="networkBar" style="width:100%"></span></div>
+
+  <div class="hardware-note">
+   HARDWARE PROFILE · Dane konfiguracji komputera.
+   Odczyty temperatur i obciążenia nie są jeszcze podłączone.
   </div>
  </section>
 
@@ -530,24 +549,19 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  </section>
 
  <section class="panel">
-  <div class="panel-title"><span>◈ INFORMACJE</span><span>SYS</span></div>
+  <div class="panel-title"><span>◈ SYSTEM INFO</span><span>SYS</span></div>
   <div class="status-list">
-   <div class="status-row"><span>BUILD</span><span>0.3.0</span></div>
-   <div class="status-row"><span>ARMOR</span><span>MARK XLII</span></div>
+   <div class="status-row"><span>LOCAL TIME</span><span id="timeMetric">--:--:--</span></div>
    <div class="status-row"><span>DISPLAY</span><span id="displayMetric">--</span></div>
+   <div class="status-row"><span>NETWORK</span><span class="ok" id="networkStatus">ONLINE</span></div>
    <div class="status-row"><span>LANGUAGE</span><span>POLSKI</span></div>
   </div>
  </section>
 
- <div class="notice">
-  <b>STARK SYSTEMS:</b> Parametry zbroi są symulowane.
-  Dane temperatury i mocy zbroi nie są pomiarami komputera.
-  Monitoring sprzętowy wymaga osobnego modułu.
- </div>
 </aside>
 
 </main>
-<footer>J.A.R.V.I.S. WEB · STARK INDUSTRIES · MARK XLII · BUILD 0.3.0</footer>
+<footer>J.A.R.V.I.S. WEB · STARK INDUSTRIES · PERSONAL AI SYSTEM · BUILD 0.3.0</footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -556,7 +570,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  const $=id=>document.getElementById(id);
  const messages=$('messages');
  const hero=$('hero');
- let recognition=null,listening=false,speechTimer=null;
+ let recognition=null,listening=false;
 
  const state=(s,h)=>{
   $('state').textContent=s;
@@ -578,7 +592,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  const speak=t=>{
   if(!('speechSynthesis' in window))return;
   speechSynthesis.cancel();
-  clearTimeout(speechTimer);
   const u=new SpeechSynthesisUtterance(t);
   u.lang='pl-PL';u.rate=.96;u.pitch=.88;
   u.onstart=()=>{
@@ -588,15 +601,11 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    $('hint').textContent='J.A.R.V.I.S. mówi...';
   };
   u.onend=()=>{
-   clearTimeout(speechTimer);
    hero.classList.remove('speaking');
-   $('state').textContent='MARK XLII · STANDBY';
+   $('state').textContent='J.A.R.V.I.S. · STANDBY';
    $('hint').textContent='Oczekuję na kolejne polecenie.';
   };
-  u.onerror=()=>{
-   clearTimeout(speechTimer);
-   hero.classList.remove('speaking');
-  };
+  u.onerror=()=>hero.classList.remove('speaking');
   speechSynthesis.speak(u);
  };
 
@@ -618,7 +627,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
     throw new Error('Model nie zwrócił odpowiedzi.');
    history.push({role:'assistant',content:reply});
    add('bot',reply);
-   state('MARK XLII · STANDBY','Oczekuję na kolejne polecenie.');
+   state('J.A.R.V.I.S. · STANDBY','Oczekuję na kolejne polecenie.');
    return reply;
   }catch(error){
    console.error('JARVIS AI:',error);
@@ -683,7 +692,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    $('voiceStatus').textContent='VOICE READY';
    $('voiceModule').textContent='AVAILABLE';
    if($('state').textContent==='LISTENING')
-    state('MARK XLII · STANDBY','Oczekuję na polecenie.');
+    state('J.A.R.V.I.S. · STANDBY','Oczekuję na polecenie.');
   };
 
   try{recognition.start();}
@@ -693,9 +702,8 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  $('stop').addEventListener('click',()=>{
   if(recognition&&listening)recognition.stop();
   if('speechSynthesis'in window)speechSynthesis.cancel();
-  clearTimeout(speechTimer);
   hero.classList.remove('speaking');
-  state('MARK XLII · STANDBY','Głos zatrzymany.');
+  state('J.A.R.V.I.S. · STANDBY','Głos zatrzymany.');
  });
 
  $('clear').addEventListener('click',()=>{
@@ -725,15 +733,9 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
   const now=new Date();
   $('clock').textContent=now.toLocaleTimeString('pl-PL');
   $('timeMetric').textContent=now.toLocaleTimeString('pl-PL');
-  $('dateMetric').textContent=now.toLocaleDateString('pl-PL',{
-   weekday:'long',year:'numeric',month:'long',day:'numeric'
-  });
  }
  tick();
  setInterval(tick,1000);
-
- $('deviceMetric').textContent=/Windows/i.test(navigator.userAgent)
-  ?'WINDOWS CLIENT':/Mac/i.test(navigator.userAgent)?'MAC CLIENT':'WEB CLIENT';
 
  function updateDisplay(){
   $('displayMetric').textContent=window.innerWidth+' × '+window.innerHeight;
@@ -747,12 +749,10 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  $('speechModule').textContent=('speechSynthesis'in window)?'AVAILABLE':'UNAVAILABLE';
 
  window.addEventListener('online',()=>{
-  $('networkStatus').textContent='● ONLINE';
-  $('networkBar').style.width='100%';
+  $('networkStatus').textContent='ONLINE';
  });
  window.addEventListener('offline',()=>{
-  $('networkStatus').textContent='● OFFLINE';
-  $('networkBar').style.width='15%';
+  $('networkStatus').textContent='OFFLINE';
  });
 
  // MAPA, GPS, WYSZUKIWANIE I POGODA
