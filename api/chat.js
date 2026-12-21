@@ -28,10 +28,10 @@ export default async function handler(req, res) {
         ["user", "assistant"].includes(m.role) &&
         typeof m.content === "string"
       )
-      .slice(-12)
+      .slice(-6)
       .map(m => ({
         role: m.role,
-        content: m.content.slice(0, 4000)
+        content: m.content.slice(0, 2000)
       }));
 
     const response = await fetch(
@@ -60,7 +60,7 @@ Zwracasz się do użytkownika z szacunkiem.`
             },
             ...safeMessages
           ],
-          max_tokens: 1000,
+          max_tokens: 500,
           stream: false
         })
       }
