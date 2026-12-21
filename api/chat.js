@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Brak klucza OpenRouter w konfiguracji serwera."
+      error: "Brak klucza OpenRouter."
     });
   }
 
@@ -28,10 +28,10 @@ export default async function handler(req, res) {
         ["user", "assistant"].includes(m.role) &&
         typeof m.content === "string"
       )
-      .slice(-6)
+      .slice(-4)
       .map(m => ({
         role: m.role,
-        content: m.content.slice(0, 2000)
+        content: m.content.slice(0, 1200)
       }));
 
     const response = await fetch(
@@ -45,22 +45,21 @@ export default async function handler(req, res) {
           "X-Title": "J.A.R.V.I.S."
         },
         body: JSON.stringify({
-          model: "openrouter/free",
+          model: "nvidia/nemotron-3.5-lightning:free",
           messages: [
             {
               role: "system",
-              content: `Jesteś J.A.R.V.I.S., osobistym asystentem AI inspirowanym Iron Manem.
-
+              content: `Jesteś J.A.R.V.I.S., osobistym asystentem AI.
 Odpowiadasz zawsze po polsku.
-Jesteś profesjonalny, spokojny, inteligentny i uprzejmy.
+Jesteś inteligentny, profesjonalny, spokojny i uprzejmy.
+Odpowiadasz szybko, konkretnie i naturalnie.
 Masz subtelne poczucie humoru.
-Odpowiadasz konkretnie i naturalnie.
-Nie twierdzisz, że masz dostęp do komputera, plików lub internetu, jeśli nie masz takiej możliwości.
-Zwracasz się do użytkownika z szacunkiem.`
+Nie udajesz dostępu do funkcji, których nie posiadasz.`
             },
             ...safeMessages
           ],
-          max_tokens: 500,
+          max_tokens: 350,
+          temperature: 0.5,
           stream: false
         })
       }
@@ -91,7 +90,7 @@ Zwracasz się do użytkownika z szacunkiem.`
       console.error("Empty AI response:", JSON.stringify(data));
 
       return res.status(502).json({
-        error: "Model nie zwrócił tekstu. Spróbuj ponownie."
+        error: "Model nie zwrócił odpowiedzi. Spróbuj ponownie."
       });
     }
 
