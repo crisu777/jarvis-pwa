@@ -112,7 +112,6 @@ header{
 .bar span{display:block;height:100%;background:linear-gradient(90deg,#0879b8,#65e1ff);
  box-shadow:0 0 8px #32b9ee}
 
-/* CENTRALNY INTERFEJS J.A.R.V.I.S. — BEZ ZDJĘCIA */
 .jarvis-core{
  width:min(100%,330px);aspect-ratio:1;position:relative;
  display:flex;align-items:center;justify-content:center;
@@ -214,7 +213,6 @@ input:focus{outline:1px solid #48c8ff}
 .notice{font-size:9px;line-height:1.5;color:#b8a16b;
  border:1px solid #66532b;background:#241e11;padding:9px}
 
-/* SPECYFIKACJA KOMPUTERA */
 .hardware-list{padding:10px 12px;display:grid;gap:11px}
 .hardware-item{
  display:flex;align-items:center;gap:10px;
@@ -244,7 +242,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  color:#456e89;font-size:8px;letter-spacing:2px;
  border-top:1px solid #123b59;background:#030b16}
 
-/* MAPA */
 #navigationPanel{display:none;flex-direction:column;min-height:0}
 #navigationPanel.active{display:flex}
 .map-toolbar{display:flex;gap:7px;padding:9px;border-bottom:1px solid #145078}
@@ -315,7 +312,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  </div>
  <div class="header-center">PERSONAL ARTIFICIAL INTELLIGENCE · STARK SYSTEMS</div>
  <div class="header-right">
-  <span class="online">● SYSTEM ONLINE</span>
+  <span class="online" id="systemOnline">● SYSTEM ONLINE</span>
   <span id="clock">--:--:--</span>
  </div>
 </header>
@@ -367,7 +364,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
  </div>
 
  <div class="hero-content">
-
   <div class="armor-column">
    <div class="armor-stat">
     <small>ARC REACTOR</small><strong>100%</strong>
@@ -427,7 +423,6 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
     <div class="bar"><span style="width:100%"></span></div>
    </div>
   </div>
-
  </div>
 
  <div class="armor-bottom">
@@ -490,15 +485,15 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 <aside class="right">
 
  <section class="panel">
-  <div class="panel-title"><span>◈ SPECYFIKACJA PC</span><span>HARDWARE</span></div>
+  <div class="panel-title"><span>◈ SPECYFIKACJA PC</span><span id="pcStatus" class="warn">CONNECTING</span></div>
 
   <div class="hardware-list">
    <div class="hardware-item">
     <div class="hardware-icon">▤</div>
     <div class="hardware-info">
      <small>PROCESSOR · CPU</small>
-     <strong>Intel Core i7-7700</strong>
-     <span>4 CORES · 8 THREADS</span>
+     <strong id="cpuName">Intel Core i7-7700</strong>
+     <span id="cpuLive">OCZEKIWANIE NA TELEMETRIĘ...</span>
     </div>
    </div>
 
@@ -506,8 +501,8 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
     <div class="hardware-icon">▣</div>
     <div class="hardware-info">
      <small>GRAPHICS · GPU</small>
-     <strong>NVIDIA GeForce RTX 3060</strong>
-     <span>DEDICATED GRAPHICS</span>
+     <strong id="gpuName">NVIDIA GeForce RTX 3060</strong>
+     <span id="gpuLive">OCZEKIWANIE NA TELEMETRIĘ...</span>
     </div>
    </div>
 
@@ -515,8 +510,8 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
     <div class="hardware-icon">▥</div>
     <div class="hardware-info">
      <small>MEMORY · RAM</small>
-     <strong>16 GB DDR4</strong>
-     <span>SYSTEM MEMORY</span>
+     <strong id="ramName">16 GB DDR4</strong>
+     <span id="ramLive">OCZEKIWANIE NA TELEMETRIĘ...</span>
     </div>
    </div>
 
@@ -524,15 +519,14 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
     <div class="hardware-icon">▦</div>
     <div class="hardware-info">
      <small>OPERATING SYSTEM</small>
-     <strong>Windows 10</strong>
-     <span>DESKTOP ENVIRONMENT</span>
+     <strong id="windowsName">Windows 10</strong>
+     <span id="systemLive">OCZEKIWANIE NA TELEMETRIĘ...</span>
     </div>
    </div>
   </div>
 
-  <div class="hardware-note">
-   HARDWARE PROFILE · Dane konfiguracji komputera.
-   Odczyty temperatur i obciążenia nie są jeszcze podłączone.
+  <div class="hardware-note" id="diskLive">
+   LOCAL PC AGENT · ŁĄCZENIE Z 127.0.0.1:8765...
   </div>
  </section>
 
@@ -545,6 +539,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
    <div class="status-row"><span>AI ENGINE</span><span class="ok">OPENROUTER</span></div>
    <div class="status-row"><span>CLOUD MEMORY</span><span class="warn">NOT CONNECTED</span></div>
    <div class="status-row"><span>DESKTOP CONTROL</span><span class="warn">NOT CONNECTED</span></div>
+   <div class="status-row"><span>PC TELEMETRY</span><span id="telemetryModule" class="warn">CONNECTING</span></div>
   </div>
  </section>
 
@@ -561,7 +556,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
 </aside>
 
 </main>
-<footer>J.A.R.V.I.S. WEB · STARK INDUSTRIES · PERSONAL AI SYSTEM · BUILD 0.3.0</footer>
+<footer>J.A.R.V.I.S. WEB · STARK INDUSTRIES · PERSONAL AI SYSTEM · BUILD 0.4.3</footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -726,7 +721,7 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
   add('bot','Moduł pamięci długoterminowej nie jest jeszcze podłączony.');
  });
  $('systemsBtn').addEventListener('click',()=>{
-  add('bot','Działam jako aplikacja webowa PWA. Nie mam jeszcze bezpośredniego dostępu do systemu Windows.');
+  add('bot','Działam jako aplikacja webowa PWA. Lokalny agent telemetrii odczytuje parametry komputera przez PowerShell.');
  });
 
  function tick(){
@@ -755,7 +750,153 @@ footer{height:22px;flex-shrink:0;padding:4px;text-align:center;
   $('networkStatus').textContent='OFFLINE';
  });
 
+ // ==========================================================
+ // J.A.R.V.I.S. BUILD 0.4.3 — LIVE PC TELEMETRY
+ // Lokalny agent PowerShell: http://127.0.0.1:8765
+ // Odświeżanie co 2 sekundy.
+ // ==========================================================
+
+ const TELEMETRY_URL='http://127.0.0.1:8765/telemetry';
+ let telemetryTimer=null;
+ let telemetryFailures=0;
+
+ const formatGB=value=>{
+  const n=Number(value);
+  return Number.isFinite(n)?n.toFixed(1)+' GB':'--';
+ };
+
+ const formatMHz=value=>{
+  const n=Number(value);
+  return Number.isFinite(n)&&n>0?Math.round(n)+' MHz':'--';
+ };
+
+ const setTelemetryStatus=(online,message)=>{
+  const pc=$('pcStatus');
+  const module=$('telemetryModule');
+
+  pc.textContent=online?'LIVE':'OFFLINE';
+  pc.className=online?'ok':'warn';
+
+  module.textContent=online?'CONNECTED':'OFFLINE';
+  module.className=online?'ok':'warn';
+
+  $('systemOnline').textContent=online?'● SYSTEM ONLINE':'● AGENT OFFLINE';
+  $('systemOnline').style.color=online?'var(--green)':'var(--amber)';
+
+  if(message)$('diskLive').textContent=message;
+ };
+
+ function renderTelemetry(data){
+  if(!data||data.status!=='ONLINE')throw new Error('Nieprawidłowa odpowiedź agenta');
+
+  const cpu=data.cpu||{};
+  const gpu=data.gpu||{};
+  const ram=data.ram||{};
+  const system=data.system||{};
+  const disks=Array.isArray(data.disks)?data.disks:[];
+
+  // CPU
+  if(cpu.name)$('cpuName').textContent=cpu.name;
+  const cpuUsage=Number(cpu.usage);
+  const cpuClock=Number(cpu.clockMHz);
+  const cpuTemp=cpu.temperature;
+
+  $('cpuLive').textContent=
+   (Number.isFinite(cpuUsage)?'LOAD '+cpuUsage+'%':'LOAD --')+
+   ' · '+formatMHz(cpuClock)+
+   ' · TEMP '+(cpuTemp!==null&&cpuTemp!==undefined?cpuTemp+'°C':'N/A');
+
+  // GPU
+  if(gpu.name)$('gpuName').textContent=gpu.name;
+  const gpuUsage=Number(gpu.usage);
+  const gpuTemp=gpu.temperature;
+  $('gpuLive').textContent=
+   (Number.isFinite(gpuUsage)?'LOAD '+gpuUsage+'%':'LOAD --')+
+   ' · '+(gpuTemp!==null&&gpuTemp!==undefined?gpuTemp+'°C':'TEMP N/A')+
+   ' · VRAM '+formatGB(Number(gpu.memoryUsedMB)/1024)+
+   ' / '+formatGB(Number(gpu.memoryTotalMB)/1024)+
+   ' · '+formatMHz(gpu.clockMHz);
+
+  // RAM
+  const ramTotal=Number(ram.totalGB);
+  const ramUsed=Number(ram.usedGB);
+  const ramFree=Number(ram.freeGB);
+  const ramUsage=Number(ram.usage);
+
+  $('ramName').textContent=formatGB(ramTotal)+' DDR4';
+  $('ramLive').textContent=
+   'USED '+formatGB(ramUsed)+
+   ' · FREE '+formatGB(ramFree)+
+   ' · '+(Number.isFinite(ramUsage)?ramUsage+'%':'--');
+
+  // Windows / system
+  if(system.windows)$('windowsName').textContent=system.windows;
+  $('systemLive').textContent=
+   'HOST '+(data.computer||'PC')+
+   ' · UPTIME '+(Number(system.uptimeHours)||0)+' H';
+
+  // Dyski
+  const diskText=disks.map(d=>
+   d.name+' '+Number(d.usage).toFixed(1)+'% zajęte · '+
+   formatGB(d.freeGB)+' wolne'
+  ).join('  |  ');
+
+  $('diskLive').textContent=
+   'PC AGENT CONNECTED · '+(data.computer||'PC')+
+   '\n'+(diskText||'Brak informacji o dyskach.');
+
+  setTelemetryStatus(true);
+ }
+
+ async function updateTelemetry(){
+  try{
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),5000);
+
+   let response;
+   try{
+    response=await fetch(TELEMETRY_URL,{
+     method:'GET',
+     cache:'no-store',
+     mode:'cors',
+     signal:controller.signal,
+     headers:{'Accept':'application/json'}
+    });
+   }finally{
+    clearTimeout(timeout);
+   }
+
+   if(!response.ok)throw new Error('HTTP '+response.status);
+
+   const data=await response.json();
+   renderTelemetry(data);
+   telemetryFailures=0;
+
+  }catch(error){
+   telemetryFailures++;
+   console.warn('JARVIS TELEMETRY:',error);
+
+   setTelemetryStatus(false);
+
+   if(telemetryFailures===1){
+    $('cpuLive').textContent='BRAK POŁĄCZENIA Z AGENTEM';
+    $('gpuLive').textContent='BRAK POŁĄCZENIA Z AGENTEM';
+    $('ramLive').textContent='BRAK POŁĄCZENIA Z AGENTEM';
+    $('systemLive').textContent='LOCAL AGENT NOT RESPONDING';
+    $('diskLive').textContent=
+     'LOCAL PC AGENT OFFLINE · SPRAWDŹ POWERSHELL I PORT 8765.';
+   }
+  }
+ }
+
+ // Pierwszy odczyt od razu, następnie co 2 sekundy.
+ updateTelemetry();
+ telemetryTimer=setInterval(updateTelemetry,2000);
+
+ // ==========================================================
  // MAPA, GPS, WYSZUKIWANIE I POGODA
+ // ==========================================================
+
  let jarvisMap=null,userMarker=null,destinationMarker=null,routeLayer=null,currentPosition=null;
  const mapInfo=$('mapInfo');
  const setMapInfo=m=>{if(mapInfo)mapInfo.textContent=m};
